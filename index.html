@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>生日惊喜网站模板</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--paper:#f6f1e5; --paper2:#fffdf6; --ink:#1d2b24; --green:#17473a; --green2:#0f352b;
+--orange:#e4572e; --orange2:#f2762e; --gold:#e9b44c; --line:#d8cfba; --muted:#6d7268;
+--radius:18px;
+}
+html,body{margin:0;padding:0}
+body{
+font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+background:
+radial-gradient(600px 300px at 85% -5%, rgba(233,180,76,.35), transparent 60%),
+radial-gradient(500px 320px at -10% 30%, rgba(23,71,58,.12), transparent 60%),
+var(--paper);
+color:var(--ink); min-height:100dvh;
+padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+.wrap{max-width:520px;margin:0 auto;padding:18px 18px 40px;position:relative}
+/* top dossier bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 14px;border-bottom:2px solid var(--ink)}
+.file-no{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.file-no b{color:var(--orange)}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--green);background:transparent;transition:.3s}
+.dot.on{background:var(--orange);border-color:var(--orange);transform:scale(1.25)}
+.dot.done{background:var(--green)}
+.stage-label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+
+.screen{display:none;animation:rise 0.45s cubic-bezier(.2,.9,.3,1)}
+.screen.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}*{transition:none!important}}
+
+.stamp{
+display:inline-block;border:3px solid var(--orange);color:var(--orange);font-weight:900;
+letter-spacing:.22em;padding:7px 14px 7px 17px;border-radius:6px;transform:rotate(-4deg);
+font-size:14px;background:rgba(228,87,46,.06);box-shadow:inset 0 0 0 1px rgba(228,87,46,.35);
+margin:26px 0 6px;
+}
+.stamp.green{border-color:var(--green);color:var(--green);background:rgba(23,71,58,.06);box-shadow:inset 0 0 0 1px rgba(23,71,58,.3)}
+h1{font-size:clamp(30px,8.5vw,42px);line-height:1.18;margin:14px 0 10px;font-weight:900;letter-spacing:.01em}
+h1>.hl{color:var(--orange)}
+h1>.gr{color:var(--green)}
+.lead{font-size:16px;line-height:1.75;color:#3c4740;margin:0 0 8px}
+.small{font-size:13px;color:var(--muted);line-height:1.7}
+.ph{ /* placeholder tag */
+display:inline-block;border:1.5px dashed var(--orange);color:var(--orange);border-radius:6px;
+padding:0 7px;font-weight:800;background:rgba(228,87,46,.07);white-space:nowrap;
+}
+.card{
+background:var(--paper2);border:2px solid var(--ink);border-radius:var(--radius);
+box-shadow:6px 6px 0 rgba(29,43,36,.9);padding:22px 20px;margin:20px 0;
+}
+.btn{
+display:block;width:100%;min-height:56px;border:2px solid var(--ink);border-radius:14px;
+background:var(--green);color:#fff;font-size:18px;font-weight:900;letter-spacing:.18em;
+cursor:pointer;box-shadow:4px 4px 0 rgba(29,43,36,.9);transition:transform 0.12s, box-shadow 0.12s, background 0.2s;
+font-family:inherit;padding:14px 16px;
+}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(29,43,36,.9)}
+.btn.orange{background:var(--orange)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--green);box-shadow:none}
+.hint-demo{
+margin-top:14px;text-align:center;font-size:13px;color:var(--muted);
+border:1.5px dashed var(--line);border-radius:10px;padding:9px 12px;background:rgba(255,255,255,.5)
+}
+.hint-demo b{color:var(--orange);font-size:15px;letter-spacing:.2em}
+.feedback{min-height:28px;text-align:center;font-weight:800;font-size:15px;margin:12px 0 0;line-height:1.6}
+.feedback.bad{color:var(--orange)}.feedback.good{color:var(--green)}
+.shake{animation:shake 0.45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+/* password */
+.pin-row{display:flex;gap:12px;justify-content:center;margin:8px 0 4px}
+.pin{
+width:62px;height:74px;text-align:center;font-size:34px;font-weight:900;color:var(--green);
+border:2.5px solid var(--ink);border-radius:14px;background:#fff;outline:none;font-family:inherit;
+caret-color:var(--orange);transition:border-color 0.2s, transform 0.15s;
+}
+.pin:focus{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 6px 0 rgba(228,87,46,.35)}
+.pin-label{text-align:center;font-size:13px;letter-spacing:.3em;color:var(--muted);font-weight:700;margin-bottom:14px}
+
+/* welcome */
+.cake{font-size:84px;text-align:center;line-height:1;margin:18px 0 4px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.route{display:flex;justify-content:space-between;gap:8px;margin:18px 0 4px}
+.route div{flex:1;text-align:center;background:rgba(23,71,58,.07);border:1.5px solid rgba(23,71,58,.25);border-radius:12px;padding:12px 4px;font-size:13px;font-weight:800;color:var(--green);line-height:1.5}
+.route span{display:block;font-size:22px}
+
+/* quiz */
+.q-meta{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.1em}
+.q-meta>.score{color:var(--orange)}
+.q-text{font-size:21px;font-weight:900;line-height:1.55;margin:14px 0 18px}
+.opt{
+display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;
+border:2px solid var(--ink);border-radius:14px;background:#fff;padding:13px 15px;margin:0 0 12px;
+font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s;
+}
+.opt>.key{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--green);color:var(--green);display:grid;place-items:center;font-weight:900;font-size:14px}
+.opt:active{transform:scale(.985)}
+.opt.right{background:#e3f0e6;border-color:var(--green)}
+.opt.right>.key{background:var(--green);color:#fff}
+.opt.wrong{background:#fbe7de;border-color:var(--orange)}
+.opt.wrong>.key{background:var(--orange);border-color:var(--orange);color:#fff}
+.opt:disabled{cursor:default;opacity:.92}
+
+/* captcha */
+.cap-head{background:var(--green);color:#fff;border-radius:14px 14px 0 0;padding:16px 18px;margin:-22px -20px 16px}
+.cap-head>.t1{font-size:14px;opacity:.85}
+.cap-head>.t2{font-size:24px;font-weight:900;line-height:1.3}
+.cap-head>.t3{font-size:13px;opacity:.85;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{
+aspect-ratio:1;border:2.5px solid transparent;border-radius:12px;cursor:pointer;position:relative;
+display:grid;place-items:center;font-size:52px;background:linear-gradient(145deg,#fdf6e3,#f3e8cf);
+transition:.15s;padding:0;font-family:inherit;
+}
+.tile:nth-child(2n){background:linear-gradient(145deg,#e8f0e9,#d7e6da)}
+.tile:nth-child(3n){background:linear-gradient(145deg,#fdeee6,#f9dcc9)}
+.tile.sel{border-color:var(--orange);transform:scale(.96)}
+.tile>.check{
+position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:var(--orange);
+color:#fff;font-size:15px;font-weight:900;display:none;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)
+}
+.tile.sel>.check{display:grid}
+.cap-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.cap-foot>.small{flex:1}
+.btn.inline{width:auto;padding:12px 26px;min-height:50px;font-size:16px}
+
+/* puzzle */
+.board{
+position:relative;height:210px;border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;
+background:
+radial-gradient(circle at 18% 30%, rgba(255,255,255,.85) 0 26px, transparent 27px),
+radial-gradient(circle at 82% 22%, rgba(255,255,255,.7) 0 18px, transparent 19px),
+repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 14px, transparent 14px 28px),
+linear-gradient(160deg,#f6c453 0%,#f2762e 52%,#e4572e 100%);
+}
+.board>.scene{position:absolute;inset:0;display:grid;place-items:center;font-size:92px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
+.board>.tag{position:absolute;left:10px;bottom:8px;font-size:11px;font-weight:800;letter-spacing:.15em;color:rgba(255,255,255,.9)}
+.gap,.piece{position:absolute;top:38%;width:66px;height:66px;border-radius:14px;transform:translate(-50%,-50%)}
+.gap{left:72%;border:3px dashed #fff;background:rgba(15,53,43,.45);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.piece{
+left:12%;border:3px solid #fff;cursor:grab;touch-action:none;
+background:linear-gradient(145deg,#17473a,#0f352b);display:grid;place-items:center;font-size:36px;
+box-shadow:0 8px 18px rgba(0,0,0,.35);z-index:2;user-select:none;-webkit-user-select:none;
+}
+.piece.locked{background:linear-gradient(145deg,#2e7d5b,#17473a)}
+input[type=range]{width:100%;height:48px;accent-color:var(--orange);cursor:pointer;margin:6px 0 0}
+.slider-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
+
+/* cabinet */
+.cabinet{
+border:3px solid var(--ink);border-radius:20px;background:linear-gradient(170deg,#1d5747,#0f352b);
+color:#fff;padding:26px 20px 22px;text-align:center;box-shadow:6px 6px 0 rgba(29,43,36,.9);margin:20px 0;
+position:relative;overflow:hidden;
+}
+.cabinet:before,.cabinet:after{content:"";position:absolute;top:0;bottom:0;width:3px;background:rgba(255,255,255,.14)}
+.cabinet:before{left:33.3%}.cabinet:after{left:66.6%}
+.cabinet>.gifts{font-size:56px;letter-spacing:14px;line-height:1.2}
+.cabinet>.lock{font-size:34px;margin-top:6px}
+.cabinet p{margin:8px 0 0;font-size:14px;opacity:.88;line-height:1.7}
+.hold-btn{
+position:relative;overflow:hidden;width:100%;min-height:64px;border:2.5px solid var(--ink);border-radius:16px;
+background:#fff;color:var(--green);font-size:18px;font-weight:900;letter-spacing:.14em;cursor:pointer;
+font-family:inherit;box-shadow:4px 4px 0 rgba(29,43,36,.9);touch-action:none;user-select:none;-webkit-user-select:none;
+-webkit-touch-callout:none;padding:16px;
+}
+.hold-fill{position:absolute;inset:0;width:0%;background:linear-gradient(90deg,var(--gold),var(--orange));opacity:.9}
+.hold-btn span{position:relative;z-index:1}
+.hold-pct{text-align:center;font-weight:900;color:var(--orange);font-size:20px;min-height:30px;margin-top:12px}
+
+/* gift cards */
+.gift{border:2px solid var(--ink);border-radius:var(--radius);background:var(--paper2);box-shadow:5px 5px 0 rgba(29,43,36,.9);margin:0 0 16px;overflow:hidden}
+.gift-head{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:18px;cursor:pointer;font-family:inherit;text-align:left;min-height:64px;color:var(--ink)}
+.gift-ico{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:rgba(228,87,46,.12);border:2px solid rgba(228,87,46,.4)}
+.gift:nth-child(2)>.gift-head>.gift-ico{background:rgba(23,71,58,.1);border-color:rgba(23,71,58,.4)}
+.gift:nth-child(3)>.gift-head>.gift-ico{background:rgba(233,180,76,.18);border-color:rgba(233,180,76,.7)}
+.gift-head h3{margin:0;font-size:19px;font-weight:900}
+.gift-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.gift-head>.chev{margin-left:auto;font-size:20px;color:var(--orange);font-weight:900;transition:.3s}
+.gift.open>.gift-head>.chev{transform:rotate(90deg)}
+.gift-body{display:none;padding:0 20px 20px;font-size:16px;line-height:1.85;color:#33413a;border-top:1.5px dashed var(--line);padding-top:16px}
+.gift.open>.gift-body{display:block;animation:rise 0.4s}
+.letter{font-family:"Songti SC","STSong","SimSun",serif;font-size:17px}
+.letter>.sign{text-align:right;margin-top:14px}
+.final{display:none;text-align:center;margin-top:8px}
+.final.show{display:block;animation:rise 0.5s}
+.foot-note{text-align:center;margin-top:26px;font-size:12px;color:var(--muted);line-height:1.8}
+.confetti{position:fixed;top:-14px;z-index:50;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108dvh) rotate(720deg);opacity:.9}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+<div class="file-no">档案编号 <b>NO.〈生日〉</b></div>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div class="stage-label" id="stageLabel">身份核验</div>
+</div>
+
+<!-- 1 密码 -->
+<section class="screen active" id="s0">
+<span class="stamp">机密档案 · 仅限本人</span>
+<h1>有一份惊喜，<br>只等<span class="hl">本人</span>签收。</h1>
+<p class="lead">亲爱的 <span class="ph">〈名字〉</span>，这份档案已加密。请输入你的生日（四位数字），证明你就是今天的主角。</p>
+<div class="card" id="pinCard">
+<div class="pin-label">生 日 密 码 · 月月日日</div>
+<div class="pin-row">
+<input class="pin" inputmode="numeric" maxlength="1" aria-label="第1位">
+<input class="pin" inputmode="numeric" maxlength="1" aria-label="第2位">
+<input class="pin" inputmode="numeric" maxlength="1" aria-label="第3位">
+<input class="pin" inputmode="numeric" maxlength="1" aria-label="第4位">
+</div>
+<p class="feedback" id="pinFb"></p>
+<button class="btn orange" id="pinBtn" style="margin-top:10px">验 证 身 份</button>
+<div class="hint-demo">模板演示密码：<b>0101</b>（正式版换成寿星生日）</div>
+</div>
+<p class="small" style="text-align:center">⚠ 非本人误入者，将被罚请寿星喝奶茶一杯。</p>
+</section>
+
+<!-- 2 欢迎 -->
+<section class="screen" id="s1">
+<span class="stamp green">身份确认 ✓ 本人无误</span>
+<div class="cake">🎂</div>
+<h1 style="text-align:center">生日快乐，<br><span class="gr">〈名字〉</span>！</h1>
+<p class="lead" style="text-align:center">欢迎来到你的 <span class="ph">〈年龄〉</span> 岁专属惊喜现场。<br>礼物已经备好——但按规矩，得先过三关。</p>
+<div class="route">
+<div><span>🧠</span>第一关<br>内部梗问答</div>
+<div><span>🐱</span>第二关<br>人机验证</div>
+<div><span>🧩</span>第三关<br>滑块拼图</div>
+</div>
+<button class="btn" data-go="2" style="margin-top:22px">开 始 闯 关 →</button>
+<p class="small" style="text-align:center;margin-top:14px">放心，题目都是自己人出的，不会太为难你（大概）。</p>
+</section>
+
+<!-- 3 问答 -->
+<section class="screen" id="s2">
+<span class="stamp">第一关 · 内部梗问答</span>
+<h1>只有<span class="hl">自己人</span><br>才答得出来</h1>
+<div class="card">
+<div class="q-meta"><span id="qIdx">第 1 / 3 题</span><span class="score" id="qScore">得分 0</span></div>
+<div class="q-text" id="qText"></div>
+<div id="qOpts"></div>
+<p class="feedback" id="qFb"></p>
+<button class="btn" id="qNext" style="display:none;margin-top:8px">下一题 →</button>
+</div>
+<p class="small" style="text-align:center">题目为占位示例，正式版换成你们的内部梗。</p>
+</section>
+
+<!-- 4 人机验证 -->
+<section class="screen" id="s3">
+<span class="stamp">第二关 · 人机验证</span>
+<h1>证明你不是<br><span class="hl">机器人</span></h1>
+<p class="lead">系统检测到异常可爱，请完成验证后继续。</p>
+<div class="card" id="capCard">
+<div class="cap-head">
+<div class="t1">请选择所有包含</div>
+<div class="t2">最可爱的小猫咪</div>
+<div class="t3">的图片，然后点击「验证」。选错一张都不行哦。</div>
+</div>
+<div class="grid" id="capGrid"></div>
+<p class="feedback" id="capFb"></p>
+<div class="cap-foot">
+<span class="small">🔒 演示占位图，正式版换成寿星照片</span>
+<button class="btn orange inline" id="capBtn">验 证</button>
+</div>
+</div>
+</section>
+
+<!-- 5 拼图 -->
+<section class="screen" id="s4">
+<span class="stamp">第三关 · 滑块拼图</span>
+<h1>把缺失的那块<br><span class="hl">补回去</span></h1>
+<p class="lead">拖动下方滑块（也可以直接拖拼图块），把蛋糕块送进虚线缺口里。</p>
+<div class="card">
+<div class="board" id="board">
+<div class="scene">🎂</div>
+<div class="gap"></div>
+<div class="piece" id="piece">🍰</div>
+<div class="tag">占位图案 · 正式版换成合照</div>
+</div>
+<input type="range" id="slider" min="11" max="96" value="12" step="0.5" aria-label="拼图滑块">
+<div class="slider-labels"><span>← 往左</span><span>对准虚线缺口</span><span>往右 →</span></div>
+<p class="feedback" id="pzFb"></p>
+<button class="btn" id="pzBtn" style="margin-top:6px">确 认 位 置</button>
+</div>
+</section>
+
+<!-- 6 礼物柜 -->
+<section class="screen" id="s5">
+<span class="stamp green">三关全过 · 柜门待开</span>
+<h1>礼物柜已就绪，<br>就差<span class="hl">你的手</span></h1>
+<p class="lead">最后一道仪式：<b>长按按钮蓄力</b>，坚持到底不松手，柜门才会打开。松手了？那就重新来过——仪式感不打折。</p>
+<div class="cabinet">
+<div class="gifts">🎁🎁💌</div>
+<div class="lock" id="cabLock">🔒</div>
+<p>柜内物品：神秘礼物 ×2 ＋ 亲笔信 ×1<br>状态：封存中，等待寿星亲启</p>
+</div>
+<button class="hold-btn" id="holdBtn"><div class="hold-fill" id="holdFill"></div><span>✋ 长 按 蓄 力 开 柜</span></button>
+<div class="hold-pct" id="holdPct"></div>
+<p class="feedback" id="holdFb"></p>
+</section>
+
+<!-- 7 礼物 -->
+<section class="screen" id="s6">
+<span class="stamp">柜门已开 · 请查收</span>
+<h1>〈名字〉，<br>这是给你的<span class="hl">全部心意</span></h1>
+<p class="lead">逐个点开拆吧，顺序不限——但亲笔信建议最后看，眼泪要留到压轴。</p>
+<div style="margin-top:20px">
+<div class="gift">
+<button class="gift-head"><span class="gift-ico">🎁</span><span><h3>神秘礼物 A</h3><p>点击揭晓 · 已拆 <span class="cnt">0</span>/3</p></span><span class="chev">›</span></button>
+<div class="gift-body">
+<p>🎉 揭晓：<span class="ph">〈礼物 A 名称〉</span></p>
+<p>选它的理由：<span class="ph">〈为什么选它 / 背后的小心思〉</span></p>
+<p class="small">（占位文案，正式版替换为真实礼物与说明，可附兑换方式或领取地点。）</p>
+</div>
+</div>
+<div class="gift">
+<button class="gift-head"><span class="gift-ico">🎁</span><span><h3>神秘礼物 B</h3><p>点击揭晓</p></span><span class="chev">›</span></button>
+<div class="gift-body">
+<p>🎉 揭晓：<span class="ph">〈礼物 B 名称〉</span></p>
+<p>使用说明：<span class="ph">〈怎么用 / 什么时候一起兑现〉</span></p>
+<p class="small">（占位文案，正式版替换为真实礼物与说明。）</p>
+</div>
+</div>
+<div class="gift">
+<button class="gift-head"><span class="gift-ico">💌</span><span><h3>亲笔信</h3><p>点击揭晓 · 压轴</p></span><span class="chev">›</span></button>
+<div class="gift-body letter">
+<p>亲爱的 <span class="ph">〈名字〉</span>：</p>
+<p>〈信件正文占位〉这一年里，谢谢你 <span class="ph">〈一起经历的事〉</span>。新的一岁，愿你 <span class="ph">〈祝福 1〉</span>，也愿你 <span class="ph">〈祝福 2〉</span>。</p>
+<p>别的不多说，蛋糕我请，愿望你许。</p>
+<p class="sign">—— <span class="ph">〈你的名字〉</span><br><span class="ph">〈日期〉</span></p>
+</div>
+</div>
+</div>
+<div class="final" id="finalBox">
+<div class="cake">🎉</div>
+<h1 style="text-align:center">全部拆完啦！<br><span class="gr">生日快乐，〈名字〉</span></h1>
+<p class="lead" style="text-align:center">新的一岁，继续闪闪发光。✨</p>
+<button class="btn ghost" id="replayBtn" style="margin-top:16px">↺ 再玩一遍（回到密码页）</button>
+</div>
+<p class="foot-note">模板说明：页面中 <span class="ph">〈……〉</span> 均为占位内容，<br>把名字、题目、照片、礼物和信件换成真实素材即可正式使用。</p>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var labels=["身份核验","解锁成功","第一关","第二关","第三关","礼物柜","拆礼物"];
+var dotsBox=document.getElementById("dots"), stageLabel=document.getElementById("stageLabel");
+labels.forEach(function(){var d=document.createElement("span");d.className="dot";dotsBox.appendChild(d);});
+var dots=dotsBox.children, cur=0;
+function go(n){
+cur=n;
+document.querySelectorAll(".screen").forEach(function(s,i){s.classList.toggle("active",i===n);});
+for(var i=0;i<dots.length;i++){dots[i].className="dot"+(i<n?" done":i===n?" on":"");}
+stageLabel.textContent=labels[n];
+window.scrollTo({top:0,behavior:"smooth"});
+}
+go(0);
+document.querySelectorAll("[data-go]").forEach(function(b){
+b.addEventListener("click",function(){go(parseInt(b.getAttribute("data-go"),10));});
+});
+
+function confetti(n){
+var colors=["#e4572e","#17473a","#e9b44c","#f2762e","#2e7d5b"];
+for(var i=0;i<(n||60);i++){
+var c=document.createElement("div");c.className="confetti";
+var s=6+Math.random()*8;
+c.style.width=s+"px";c.style.height=(s*0.5)+"px";
+c.style.left=Math.random()*100+"vw";
+c.style.background=colors[i%colors.length];
+c.style.animationDuration=(1.8+Math.random()*1.8)+"s";
+c.style.animationDelay=(Math.random()*0.5)+"s";
+document.body.appendChild(c);
+(function(el){setTimeout(function(){el.remove();},4500);})(c);
+}
+}
+function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
+
+/* ---------- 1 密码 ---------- */
+var pins=Array.prototype.slice.call(document.querySelectorAll(".pin"));
+var pinFb=document.getElementById("pinFb"), pinCard=document.getElementById("pinCard");
+var wrongLines=[
+"❌ 密码不对。再想想，你的生日你最清楚了。",
+"❌ 还是不对。寿星本人不会连生日都记错吧？",
+"❌ 系统怀疑你是冒充的。罚奶茶警告 ⚠",
+"❌ ……要不看看演示提示？就在下面。"
+], wrongCount=0;
+pins.forEach(function(p,i){
+p.addEventListener("input",function(){
+p.value=p.value.replace(/\D/g,"").slice(0,1);
+if(p.value&&i<3)pins[i+1].focus();
+if(pins.every(function(x){return x.value;}))checkPin();
+});
+p.addEventListener("keydown",function(e){
+if(e.key==="Backspace"&&!p.value&&i>0)pins[i-1].focus();
+if(e.key==="Enter")checkPin();
+});
+});
+function checkPin(){
+var code=pins.map(function(p){return p.value;}).join("");
+if(code.length<4){pinFb.className="feedback bad";pinFb.textContent="先把四位数字填满哦。";shake(pinCard);return;}
+if(code==="0101"){
+pinFb.className="feedback good";pinFb.textContent="✅ 身份确认！欢迎，寿星本人。";
+confetti(70);
+setTimeout(function(){go(1);},750);
+}else{
+pinFb.className="feedback bad";
+pinFb.textContent=wrongLines[Math.min(wrongCount,wrongLines.length-1)];
+wrongCount++;shake(pinCard);
+pins.forEach(function(p){p.value="";});pins[0].focus();
+}
+}
+document.getElementById("pinBtn").addEventListener("click",checkPin);
+
+/* ---------- 3 问答 ---------- */
+var quiz=[
+{q:"〈占位题 1〉我们第一次一起吃饭，你点的菜是？",
+opts:["〈选项 A〉","〈选项 B · 正确答案〉","〈选项 C〉"],ans:1,
+right:"✅ 答对了！这记忆力，不愧是自己人。",wrong:"❌ 错啦！正确答案是 B，这笔账先记下了。"},
+{q:"〈占位题 2〉你的口头禅 / 标志性动作是？",
+opts:["〈选项 A · 正确答案〉","〈选项 B〉","〈选项 C〉"],ans:0,
+right:"✅ 完全正确，本人认证通过。",wrong:"❌ 不对哦，正确答案是 A，你装得不像。"},
+{q:"〈占位题 3〉下次聚会，你最想去的地方是？",
+opts:["〈选项 A〉","〈选项 B〉","〈选项 C · 正确答案〉"],ans:2,
+right:"✅ 答对！安排上了，敬请期待。",wrong:"❌ 错啦，正确答案是 C——不过去哪都行，有你就行。"}
+];
+var qi=0,score=0,answered=false;
+var qIdx=document.getElementById("qIdx"),qScore=document.getElementById("qScore"),
+qText=document.getElementById("qText"),qOpts=document.getElementById("qOpts"),
+qFb=document.getElementById("qFb"),qNext=document.getElementById("qNext");
+function renderQ(){
+answered=false;
+var item=quiz[qi];
+qIdx.textContent="第 "+(qi+1)+" / "+quiz.length+" 题";
+qScore.textContent="得分 "+score;
+qText.textContent=item.q;
+qFb.textContent="";qFb.className="feedback";
+qNext.style.display="none";
+qOpts.innerHTML="";
+item.opts.forEach(function(text,i){
+var b=document.createElement("button");b.className="opt";
+b.innerHTML='<span class="key">'+"ABC"[i]+"</span><span></span>";
+b.children[1].textContent=text;
+b.addEventListener("click",function(){
+if(answered)return;answered=true;
+var ok=i===item.ans;
+if(ok)score+=10;
+qScore.textContent="得分 "+score;
+Array.prototype.forEach.call(qOpts.children,function(el,j){
+el.disabled=true;
+if(j===item.ans)el.classList.add("right");
+else if(j===i)el.classList.add("wrong");
+});
+qFb.className="feedback "+(ok?"good":"bad");
+qFb.textContent=ok?item.right:item.wrong;
+qNext.textContent=qi<quiz.length-1?"下一题 →":"完成第一关，去第二关 →";
+qNext.style.display="block";
+});
+qOpts.appendChild(b);
+});
+}
+qNext.addEventListener("click",function(){
+if(qi<quiz.length-1){qi++;renderQ();}
+else{
+qFb.className="feedback good";
+qFb.textContent="🎉 第一关完成！最终得分 "+score+" / 30。";
+confetti(40);setTimeout(function(){go(3);},900);
+}
+});
+renderQ();
+
+/* ---------- 4 人机验证 ---------- */
+var tiles=[
+{e:"🐱",cat:true},{e:"🐶",cat:false},{e:"😺",cat:true},
+{e:"🐰",cat:false},{e:"😸",cat:true},{e:"🦊",cat:false},
+{e:"🐼",cat:false},{e:"🐈",cat:true},{e:"🐸",cat:false}
+];
+var capGrid=document.getElementById("capGrid"),capFb=document.getElementById("capFb"),capCard=document.getElementById("capCard");
+tiles.forEach(function(t){
+var b=document.createElement("button");b.className="tile";b.type="button";
+b.setAttribute("aria-label","图片 "+t.e);
+b.innerHTML='<span class="check">✓</span>'+t.e;
+b.addEventListener("click",function(){b.classList.toggle("sel");capFb.textContent="";});
+capGrid.appendChild(b);
+});
+document.getElementById("capBtn").addEventListener("click",function(){
+var ok=true,missed=0,extra=0;
+Array.prototype.forEach.call(capGrid.children,function(el,i){
+var sel=el.classList.contains("sel");
+if(tiles[i].cat&&!sel){ok=false;missed++;}
+if(!tiles[i].cat&&sel){ok=false;extra++;}
+});
+if(ok){
+capFb.className="feedback good";capFb.textContent="✅ 验证通过！确认是懂可爱的人类。";
+confetti(40);setTimeout(function(){go(4);},900);
+}else{
+capFb.className="feedback bad";
+capFb.textContent="❌ 还差一点："+(missed?"漏选了 "+missed+" 只猫咪":"")+(missed&&extra?"，":"")+(extra?"误选了 "+extra+" 个干扰项":"")+"。再仔细看看。";
+shake(capCard);
+}
+});
+
+/* ---------- 5 拼图 ---------- */
+var slider=document.getElementById("slider"),piece=document.getElementById("piece"),
+board=document.getElementById("board"),pzFb=document.getElementById("pzFb");
+var TARGET=72,TOL=4.5,pzDone=false;
+function setPiece(v){piece.style.left=v+"%";}
+setPiece(parseFloat(slider.value));
+slider.addEventListener("input",function(){if(!pzDone)setPiece(parseFloat(slider.value));pzFb.textContent="";});
+/* 直接拖拼图块 */
+var dragging=false;
+piece.addEventListener("pointerdown",function(e){if(pzDone)return;dragging=true;piece.setPointerCapture(e.pointerId);});
+piece.addEventListener("pointermove",function(e){
+if(!dragging||pzDone)return;
+var r=board.getBoundingClientRect();
+var v=Math.max(11,Math.min(96,(e.clientX-r.left)/r.width*100));
+slider.value=v;setPiece(v);pzFb.textContent="";
+});
+["pointerup","pointercancel"].forEach(function(ev){
+piece.addEventListener(ev,function(){dragging=false;});
+});
+document.getElementById("pzBtn").addEventListener("click",function(){
+if(pzDone)return;
+var v=parseFloat(slider.value),diff=v-TARGET;
+if(Math.abs(diff)<=TOL){
+pzDone=true;setPiece(TARGET);slider.value=TARGET;
+piece.classList.add("locked");piece.textContent="🎂";
+pzFb.className="feedback good";pzFb.textContent="✅ 严丝合缝！三关全部通过！";
+confetti(60);setTimeout(function(){go(5);},1000);
+}else{
+pzFb.className="feedback bad";
+pzFb.textContent=diff<0?"❌ 还没到位，再往右挪一点 →":"❌ 过头啦，往左退一点 ←";
+shake(board);
+}
+});
+
+/* ---------- 6 长按开柜 ---------- */
+var holdBtn=document.getElementById("holdBtn"),holdFill=document.getElementById("holdFill"),
+holdPct=document.getElementById("holdPct"),holdFb=document.getElementById("holdFb"),
+cabLock=document.getElementById("cabLock");
+var HOLD_MS=2500,holdStart=0,raf=0,holding=false,cabOpen=false;
+function holdTick(now){
+if(!holding)return;
+var p=Math.min(1,(now-holdStart)/HOLD_MS);
+holdFill.style.width=(p*100)+"%";
+holdPct.textContent="蓄力中 "+Math.round(p*100)+"%"+(p>0.75?" …快了快了！":p>0.4?" …坚持住！":"");
+if(p>=1){openCabinet();return;}
+raf=requestAnimationFrame(holdTick);
+}
+function holdBegin(e){
+if(cabOpen)return;
+e.preventDefault();holding=true;holdStart=performance.now();
+holdFb.textContent="";cabLock.textContent="🔓";
+raf=requestAnimationFrame(holdTick);
+}
+function holdEnd(){
+if(!holding||cabOpen)return;
+holding=false;cancelAnimationFrame(raf);
+var p=parseFloat(holdFill.style.width)||0;
+holdFill.style.width="0%";holdPct.textContent="";
+cabLock.textContent="🔒";
+if(p>5){
+holdFb.className="feedback bad";
+holdFb.textContent="💨 松手了！蓄力清零（刚才到了 "+Math.round(p)+"%）。深呼吸，再来一次。";
+shake(holdBtn);
+}
+}
+function openCabinet(){
+holding=false;cabOpen=true;
+holdFill.style.width="100%";
+holdPct.textContent="100% 🎉";
+cabLock.textContent="🎊";
+holdFb.className="feedback good";holdFb.textContent="✅ 柜门打开！请寿星移步拆礼物。";
+confetti(90);
+setTimeout(function(){go(6);},1100);
+}
+holdBtn.addEventListener("pointerdown",holdBegin);
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){holdBtn.addEventListener(ev,holdEnd);});
+holdBtn.addEventListener("contextmenu",function(e){e.preventDefault();});
+  holdBtn.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat)holdBegin(e);});
+  holdBtn.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter")holdEnd();});
+
+/* ---------- 7 礼物卡 ---------- */
+var opened=0;
+document.querySelectorAll(".gift").forEach(function(g){
+var head=g.querySelector(".gift-head");
+head.addEventListener("click",function(){
+var wasOpen=g.classList.contains("open");
+g.classList.toggle("open");
+if(!wasOpen&&!g.dataset.counted){
+g.dataset.counted="1";opened++;
+document.querySelectorAll(".cnt").forEach(function(c){c.textContent=opened;});
+confetti(35);
+if(opened===3){
+document.getElementById("finalBox").classList.add("show");
+confetti(100);
+setTimeout(function(){document.getElementById("finalBox").scrollIntoView({behavior:"smooth"});},350);
+}
+}
+});
+});
+document.getElementById("replayBtn").addEventListener("click",function(){
+/* 重置全部状态 */
+pins.forEach(function(p){p.value="";});pinFb.textContent="";wrongCount=0;
+qi=0;score=0;renderQ();
+Array.prototype.forEach.call(capGrid.children,function(el){el.classList.remove("sel");});
+capFb.textContent="";
+pzDone=false;slider.value=12;setPiece(12);piece.classList.remove("locked");piece.textContent="🍰";pzFb.textContent="";
+cabOpen=false;holding=false;holdFill.style.width="0%";holdPct.textContent="";holdFb.textContent="";cabLock.textContent="🔒";
+opened=0;
+document.querySelectorAll(".gift").forEach(function(g){g.classList.remove("open");delete g.dataset.counted;});
+document.querySelectorAll(".cnt").forEach(function(c){c.textContent="0";});
+document.getElementById("finalBox").classList.remove("show");
+go(0);
+});
+})();
+</script>
+</body>
+</html>
