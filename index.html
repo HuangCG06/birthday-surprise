@@ -181,8 +181,8 @@ position:relative;overflow:hidden;
 }
 .cabinet:before,.cabinet:after{content:"";position:absolute;top:0;bottom:0;width:3px;background:rgba(255,255,255,.14)}
 .cabinet:before{left:33.3%}.cabinet:after{left:66.6%}
-.cabinet>.gifts{font-size:40px;letter-spacing:8px;line-height:1.2}
-.cabinet>.lock{font-size:34px;margin-top:6px}
+.cabinet>.lock{font-size:34px;line-height:1.2}
+.cabinet>.gifts{font-size:40px;letter-spacing:8px;line-height:1.2;margin-top:6px}
 .cabinet p{margin:8px 0 0;font-size:14px;opacity:.88;line-height:1.7}
 .hold-btn{
 position:relative;overflow:hidden;width:100%;min-height:64px;border:2.5px solid var(--ink);border-radius:16px;
@@ -321,9 +321,9 @@ font-family:inherit;box-shadow:4px 4px 0 rgba(29,43,36,.9);touch-action:none;use
 <h1>礼物柜已就绪，<br>就差<span class="hl">你的手</span></h1>
 <p class="lead">最后一道仪式：<b>长按按钮蓄力</b>，坚持到底不松手，柜门才会打开。松手了？那就重新来过——仪式感不打折。</p>
 <div class="cabinet">
-<div class="gifts">🎁🎁🎁🎁💌</div>
 <div class="lock" id="cabLock">🔒</div>
-<p>柜内物品：神秘礼物 ×4 ＋ 亲笔信 ×1<br>状态：封存中，等待寿星亲启</p>
+<div class="gifts">🎁🎁🎁🎁🎁</div>
+<p>状态：封存中，等待寿星亲启</p>
 </div>
 <button class="hold-btn" id="holdBtn"><div class="hold-fill" id="holdFill"></div><span>✋ 长 按 蓄 力 开 柜</span></button>
 <div class="hold-pct" id="holdPct"></div>
@@ -335,7 +335,6 @@ font-family:inherit;box-shadow:4px 4px 0 rgba(29,43,36,.9);touch-action:none;use
 <section class="screen" id="s6">
 <span class="stamp">柜门已开 · 请查收</span>
 <h1>lzy，<br>这是给你的<span class="hl">全部心意</span></h1>
-<p class="lead">刮刮乐时间——用手指刮开礼物名字，刮出六成以上，下面的介绍就会一起出现。刮开一个，过三秒下一个才会出现，亲笔信压轴登场，眼泪要留到最后。</p>
 <div style="margin-top:20px">
 <div class="gift shown">
 <div class="gift-head"><span class="gift-ico">🐰</span><h3>Labubu 盲盒</h3></div>
@@ -700,17 +699,67 @@ if(parseInt(el.dataset.id,10)===i)n++;
 });
 return n;
 }
+/* 打乱约束（初始打乱与重新打乱都走 pzShuffledOrder，必须同时满足）：
+   1) 初始位置不能是最终位置：十二块里不能有任何一块一开始就归位，归位块数必须为 0；
+   2) 任意一块拼图的上下左右邻居里，不能出现它在原图（3×4）中的相邻块。 */
+function pzOrigAdjacent(a,b){
+return Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4)===1;
+}
+function pzOrderOk(order){
+var i,r,c;
+for(i=0;i<12;i++){
+if(order[i]===i)return false;
+r=Math.floor(i/4);c=i%4;
+if(c<3&&pzOrigAdjacent(order[i],order[i+1]))return false;
+if(r<2&&pzOrigAdjacent(order[i],order[i+4]))return false;
+}
+return true;
+}
+function pzShuffleArr(a){
+for(var i=a.length-1;i>0;i--){
+var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;
+}
+return a;
+}
+/* 随机实在刷不到时用回溯逐格构造：填每一格时避开它自己的正确位置，
+   并避开左/上邻居在原图中的相邻块 */
+function pzConstructOrder(){
+var order=[],used=[],i;
+for(i=0;i<12;i++){order.push(-1);used.push(false);}
+function fill(pos){
+if(pos===12)return true;
+var cand=[],v,k;
+for(v=0;v<12;v++)if(!used[v])cand.push(v);
+pzShuffleArr(cand);
+for(k=0;k<cand.length;k++){
+v=cand[k];
+if(v===pos)continue;
+if(pos%4>0&&pzOrigAdjacent(v,order[pos-1]))continue;
+if(pos>=4&&pzOrigAdjacent(v,order[pos-4]))continue;
+order[pos]=v;used[v]=true;
+if(fill(pos+1))return true;
+used[v]=false;order[pos]=-1;
+}
+return false;
+}
+return fill(0)?order.slice():null;
+}
+function pzShuffledOrder(){
+var attempt,order,built;
+for(attempt=0;attempt<3000;attempt++){
+order=pzShuffleArr([0,1,2,3,4,5,6,7,8,9,10,11]);
+if(pzOrderOk(order))return order;
+}
+built=pzConstructOrder();
+if(built&&pzOrderOk(built))return built;
+/* 最后兜底：已验证同时满足两条约束的固定排列（归位 0 块、无原图邻居相挨） */
+return [9,3,6,4,7,10,1,11,0,2,8,5];
+}
 function resetPuzzle(){
 pzDone=false;pzSel=null;
 pzBoard.classList.remove("solved");
 pzFb.textContent="";pzFb.className="feedback";
-var order=[0,1,2,3,4,5,6,7,8,9,10,11],guard=0;
-do{
-for(var i=order.length-1;i>0;i--){
-var j=Math.floor(Math.random()*(i+1)),t=order[i];order[i]=order[j];order[j]=t;
-}
-guard++;
-}while(order.filter(function(v,idx){return v===idx;}).length>2&&guard<200);
+var order=pzShuffledOrder();
 order.forEach(function(id){
 pzPieces[id].classList.remove("sel");
 pzPieces[id].style.transform="";
@@ -852,10 +901,7 @@ ctx.fill();
 ctx.textAlign="center";ctx.textBaseline="middle";
 ctx.fillStyle="#17473a";
 ctx.font="900 21px 'PingFang SC','Microsoft YaHei',sans-serif";
-ctx.fillText("🎁 刮 开 看 看",w/2,h/2-13);
-ctx.fillStyle="rgba(23,71,58,.75)";
-ctx.font="700 12px 'PingFang SC','Microsoft YaHei',sans-serif";
-ctx.fillText("刮出六成以上，介绍一起出现",w/2,h/2+20);
+ctx.fillText("🎁 刮 开 看 看",w/2,h/2);
 /* 刮除：刮出 60% 以上才揭晓，介绍随之一起出现 */
 var threshold=0.6;
 var scratching=false,last=null,moves=0;
