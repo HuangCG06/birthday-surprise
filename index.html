@@ -235,13 +235,13 @@ font-family:inherit;box-shadow:4px 4px 0 rgba(29,43,36,.9);touch-action:none;use
 <div class="card" id="pinCard">
 <div class="pin-label">请输入密码</div>
 <div class="pin-row">
-<input class="pin" inputmode="numeric" maxlength="1" aria-label="第1位">
-<input class="pin" inputmode="numeric" maxlength="1" aria-label="第2位">
-<input class="pin" inputmode="numeric" maxlength="1" aria-label="第3位">
-<input class="pin" inputmode="numeric" maxlength="1" aria-label="第4位">
+<input class="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="第1位">
+<input class="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="第2位">
+<input class="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="第3位">
+<input class="pin" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="第4位">
 </div>
-<p class="feedback" id="pinFb"></p>
-<button class="btn orange" id="pinBtn" style="margin-top:10px">验 证 身 份</button>
+<p class="feedback" id="pinFb" role="alert"></p>
+<button class="btn orange" id="pinBtn" type="button" style="margin-top:10px">验 证 身 份</button>
 </div>
 <p class="small" style="text-align:center">⚠ 非本人误入者，将被罚请寿星喝奶茶一杯。</p>
 
@@ -395,13 +395,14 @@ cur=Math.max(0,Math.min(labels.length-1,n));
 document.querySelectorAll(".screen").forEach(function(s,i){s.classList.toggle("active",i===cur);});
 for(var i=0;i<dots.length;i++){dots[i].className="dot"+(i<cur?" done":i===cur?" on":"");}
 stageLabel.textContent=labels[cur];
-prevPage.hidden=cur===0; prevPage.disabled=cur===0;
-nextPage.hidden=cur===labels.length-1; nextPage.disabled=cur===labels.length-1;
+/* 顶部跳页按钮是测试用控件，正式版会删掉；删掉后不能让整段脚本报错停摆 */
+if(prevPage){prevPage.hidden=cur===0; prevPage.disabled=cur===0;}
+if(nextPage){nextPage.hidden=cur===labels.length-1; nextPage.disabled=cur===labels.length-1;}
 window.scrollTo({top:0,behavior:"smooth"});
 if(cur===6&&typeof initScratches==="function")requestAnimationFrame(initScratches);
 }
-prevPage.addEventListener("click",function(){go(cur-1);});
-nextPage.addEventListener("click",function(){go(cur+1);});
+if(prevPage)prevPage.addEventListener("click",function(){go(cur-1);});
+if(nextPage)nextPage.addEventListener("click",function(){go(cur+1);});
 go(0);
 document.querySelectorAll("[data-go]").forEach(function(b){
 b.addEventListener("click",function(){go(parseInt(b.getAttribute("data-go"),10));});
@@ -425,39 +426,97 @@ function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList
 
 /* ---------- 1 密码 ---------- */
 var pins=Array.prototype.slice.call(document.querySelectorAll(".pin"));
-var pinFb=document.getElementById("pinFb"), pinCard=document.getElementById("pinCard");
-var wrongLines=[
-"❌ 密码不对，再想想",
-"❌ 还是不对。寿星本人不会记错吧？",
-"❌ 系统怀疑你是冒充的。罚奶茶警告 ⚠",
-"❌ ……深呼吸，再仔细想想。"
-], wrongCount=0;
+var pinFb=document.getElementById("pinFb"), pinCard=document.getElementById("pinCard"),
+pinBtn=document.getElementById("pinBtn");
+var pinDone=false;
+function pinDigits(s){
+/* 全角数字也认，统一转成半角，只留 0-9 */
+return String(s||"").replace(/[０-９]/g,function(c){
+return String.fromCharCode(c.charCodeAt(0)-0xFEE0);
+}).replace(/[^0-9]/g,"");
+}
+function pinFocus(i){
+if(i<0||i>=pins.length)return;
+pins[i].focus();
+try{pins[i].select();}catch(err){}
+}
+function pinFillFrom(i,digits){
+/* 从第 i 格起逐格填入（粘贴/自动填充多位时用），填完跳到下一空格 */
+var last=i;
+for(var k=0;k<digits.length&&i+k<pins.length;k++){
+pins[i+k].value=digits.charAt(k);
+last=i+k;
+}
+pinFb.textContent="";pinFb.className="feedback";
+pinFocus(Math.min(last+1,pins.length-1));
+}
 pins.forEach(function(p,i){
-p.addEventListener("input",function(){
-p.value=p.value.replace(/\D/g,"").slice(0,1);
-if(p.value&&i<3)pins[i+1].focus();
-if(pins.every(function(x){return x.value;}))checkPin();
-});
+p.addEventListener("focus",function(){try{p.select();}catch(err){}});
 p.addEventListener("keydown",function(e){
-if(e.key==="Backspace"&&!p.value&&i>0)pins[i-1].focus();
-if(e.key==="Enter")checkPin();
+if(pinDone)return;
+var d=pinDigits(e.key);
+if(e.key&&e.key.length===1&&d.length===1){
+/* 直接接管数字键：已填的格子也能覆盖，输完自动跳下一格 */
+e.preventDefault();
+pinFillFrom(i,d);
+}else if(e.key==="Backspace"){
+/* 删一位并自动回上一格；当前格是空的就连上一格一起删 */
+e.preventDefault();
+if(p.value){p.value="";}
+else if(i>0){pins[i-1].value="";}
+pinFb.textContent="";pinFb.className="feedback";
+if(i>0)pinFocus(i-1);
+}else if(e.key==="Delete"){
+e.preventDefault();p.value="";
+}else if(e.key==="ArrowLeft"&&i>0){
+e.preventDefault();pinFocus(i-1);
+}else if(e.key==="ArrowRight"&&i<pins.length-1){
+e.preventDefault();pinFocus(i+1);
+}else if(e.key==="Enter"){
+e.preventDefault();checkPin();
+}
+});
+p.addEventListener("input",function(){
+/* 兜底：微信等 WebView 里 keydown 不一定可靠，input 事件再处理一遍 */
+if(pinDone)return;
+var d=pinDigits(p.value);
+if(!d){p.value="";return;}
+if(d.length===1&&p.value===d){
+pinFb.textContent="";pinFb.className="feedback";
+if(i<pins.length-1)pinFocus(i+1);
+return;
+}
+pinFillFrom(i,d);
+});
+p.addEventListener("paste",function(e){
+e.preventDefault();
+var text=(e.clipboardData||window.clipboardData).getData("text");
+var d=pinDigits(text);
+if(d)pinFillFrom(i,d);
 });
 });
 function checkPin(){
-var code=pins.map(function(p){return p.value;}).join("");
-if(code.length<4){pinFb.className="feedback bad";pinFb.textContent="先把四位数字填满哦。";shake(pinCard);return;}
+if(pinDone)return;
+var code=pins.map(function(p){return pinDigits(p.value);}).join("");
+if(code.length<4){
+pinFb.className="feedback bad";pinFb.textContent="先把四位数字填满哦。";
+shake(pinCard);
+for(var i=0;i<pins.length;i++){if(!pins[i].value){pinFocus(i);break;}}
+return;
+}
 if(code==="1218"){
+pinDone=true;pinBtn.disabled=true;
 pinFb.className="feedback good";pinFb.textContent="✅ 身份确认！欢迎，寿星本人。";
 confetti(70);
 setTimeout(function(){go(1);},750);
 }else{
 pinFb.className="feedback bad";
-pinFb.textContent=wrongLines[Math.min(wrongCount,wrongLines.length-1)];
-wrongCount++;shake(pinCard);
-pins.forEach(function(p){p.value="";});pins[0].focus();
+pinFb.textContent="❌ 密码不对，再想想";
+shake(pinCard);
+pinFocus(0);
 }
 }
-document.getElementById("pinBtn").addEventListener("click",checkPin);
+pinBtn.addEventListener("click",checkPin);
 
 /* ---------- 3 问答 ---------- */
 var quiz=[
@@ -866,7 +925,7 @@ setTimeout(function(){fb.scrollIntoView({behavior:"smooth"});},350);
 }
 document.getElementById("replayBtn").addEventListener("click",function(){
 /* 重置全部状态 */
-pins.forEach(function(p){p.value="";});pinFb.textContent="";wrongCount=0;
+pins.forEach(function(p){p.value="";});pinFb.textContent="";pinDone=false;pinBtn.disabled=false;
 qi=0;score=0;renderQ();
 buildCaptcha();
 resetPuzzle();
